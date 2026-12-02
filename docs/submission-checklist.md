@@ -11,7 +11,7 @@ Deadline: **Friday, 4 December 2026, 2:00 PM PT** (Saturday 5 December, 07:00 KS
 | Tagline | Ready | Two weeks of sales CSVs in. A ranked, auditable list of what to check first. |
 | Description | Ready | `docs/devpost-draft.md` |
 | Working app URL | **TBD** | Deploy the Next.js app (no database needed). If the AI is enabled, set `ENABLE_PUBLIC_AI=true`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` in the host's server env. Without them the app still works rule-based. |
-| Public GitHub repository | **TBD** | Create a public repo, push the local history. Do **not** push from this workspace. |
+| Public GitHub repository | **Ready** | https://github.com/JongKorWat/Stitchstock (public, `master`) |
 | Public YouTube video | **TBD** | Record from `docs/demo-script.md` (2:44), upload public, paste the link. The AI-mode beat needs a key or the stubbed route described in the script. |
 | Screenshots | Ready | `docs/screenshots/01`–`06`; `06-ai-rank-delta.png` shows the rank-delta badges and the Rule-vs-AI comparison. |
 | Kiro usage notes | Ready | `docs/kiro-usage.md` (also summarise in the form) |
@@ -25,8 +25,8 @@ Deadline: **Friday, 4 December 2026, 2:00 PM PT** (Saturday 5 December, 07:00 KS
 - [x] `/.kiro` **not** in `.gitignore` (`.gitignore` notes this explicitly)
 - [x] No API keys, tokens, or `.env` files committed (only `.env.example`)
 - [x] No pre-existing application code; third-party libraries listed and disclosed
-- [ ] Repository made public on GitHub
-- [ ] License visible in the About panel
+- [x] Repository made public on GitHub — https://github.com/JongKorWat/Stitchstock
+- [x] License visible in the About panel — GitHub detects `MIT License` from `/LICENSE`
 
 ## Video
 
