@@ -80,7 +80,7 @@ Next.js 16, React 19, TypeScript 5.9, Papa Parse 5.7, Zod 4, Vitest 5, Playwrigh
 
 ## Try it
 
-- Working app: **TBD**
+- Working app: https://stitchstock-one.vercel.app
 - Public repository: https://github.com/JongKorWat/Stitchstock
 - Demo video: **TBD** (under three minutes, public on YouTube)
 

@@ -10,7 +10,7 @@ Deadline: **Friday, 4 December 2026, 2:00 PM PT** (Saturday 5 December, 07:00 KS
 | Category | Ready | **Frankenstein** |
 | Tagline | Ready | Two weeks of sales CSVs in. A ranked, auditable list of what to check first. |
 | Description | Ready | `docs/devpost-draft.md` |
-| Working app URL | **TBD** | Deploy the Next.js app (no database needed). If the AI is enabled, set `ENABLE_PUBLIC_AI=true`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` in the host's server env. Without them the app still works rule-based. |
+| Working app URL | **Ready** | https://stitchstock-one.vercel.app (production deployment on Vercel) |
 | Public GitHub repository | **Ready** | https://github.com/JongKorWat/Stitchstock (public, `master`) |
 | Public YouTube video | **TBD** | Record from `docs/demo-script.md` (2:44), upload public, paste the link. The AI-mode beat needs a key or the stubbed route described in the script. |
 | Screenshots | Ready | `docs/screenshots/01`–`06`; `06-ai-rank-delta.png` shows the rank-delta badges and the Rule-vs-AI comparison. |
