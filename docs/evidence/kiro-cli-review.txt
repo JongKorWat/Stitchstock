@@ -1,0 +1,12 @@
+# Kiro CLI review, 2026-12-02 11:10 UTC
+# Command: kiro-cli chat --no-interactive --model claude-haiku-5.5 --trust-tools= (requirements + analysis.ts pasted into the prompt as text)
+# Version: kiro-cli 3.8.1
+
+- MATCH REQ-2.1: `salesChangePercent` computes `(this − last) / last × 100` and returns `null` when last-week sales are 0.
+- MATCH REQ-2.2: `stockCoverageDays` computes `on_hand / (sold / 7)` and returns `null` when this-week sales are 0.
+- MATCH REQ-2.3: One-sided SKUs get `new` or `missing` status, the absent week is `null`, and no change percentage or coverage is computed from a zero fill.
+- MATCH REQ-2.4: A stockout alert fires only when coverage is numeric and below 3 days, so `null` coverage raises nothing.
+- MATCH REQ-2.5: A swing alert requires both weeks, `last > 0`, `|Δ| ≥ 5`, and `|change| ≥ 30`, all of which the code checks.
+- GAP REQ-2.6: `sortFindings` breaks ties with `localeCompare` without a fixed locale, so tie order can vary by machine; pass an explicit locale or compare code units.
+- MATCH REQ-3.2: The summary returns total, matched, new, and missing SKU counts plus stockout and swing counts from the same data.
+- GAP REQ-3.3 (unverified here): The module supplies values, row numbers, formula text, and threshold, but the recommended action comes from `recommendation.ts`, which was not provided.

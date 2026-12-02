@@ -1,0 +1,5 @@
+# Kiro hook command: guard-secret-writes
+# Input: .kiro/hooks/fixtures/write-env-example.json
+# Command: node scripts/secret-guard.mjs < .kiro/hooks/fixtures/write-env-example.json
+
+exit=0

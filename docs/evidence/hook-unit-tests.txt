@@ -1,0 +1,17 @@
+# Kiro hook command: unit-tests-on-analysis-save
+# Command: npx vitest run --reporter=dot
+
+
+ RUN  v5.1.2 /workspace/projects/stitchstock
+
+·························································
+
+ Test Files  5 passed (5)
+      Tests  57 passed (57)
+   Start at  20:10:10
+   Duration  2.15s (import 73%, transform 16%, tests 7%, worker 4%)
+
+    Isolate  5 workers spawned · ~210ms startup each (spawn + environment, per file)
+             at least ~841ms faster with isolate: false — reuses workers across files instead of one per file
+
+exit=0

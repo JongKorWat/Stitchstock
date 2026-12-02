@@ -1,0 +1,6 @@
+# Kiro hook command: guard-secret-writes
+# Input: .kiro/hooks/fixtures/write-env.json
+# Command: node scripts/secret-guard.mjs < .kiro/hooks/fixtures/write-env.json
+
+Blocked a write to a secret file (.env.local). Document variable names in .env.example instead.
+exit=2
