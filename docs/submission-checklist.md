@@ -12,7 +12,8 @@ Deadline: **Friday, 4 December 2026, 2:00 PM PT** (Saturday 5 December, 07:00 KS
 | Description | Ready | `docs/devpost-draft.md` |
 | Working app URL | **TBD** | Deploy the Next.js app (no database needed). If the AI is enabled, set `ENABLE_PUBLIC_AI=true`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` in the host's server env. Without them the app still works rule-based. |
 | Public GitHub repository | **TBD** | Create a public repo, push the local history. Do **not** push from this workspace. |
-| Public YouTube video | **TBD** | Record from `docs/demo-script.md` (2:40), upload public, paste the link. |
+| Public YouTube video | **TBD** | Record from `docs/demo-script.md` (2:44), upload public, paste the link. The AI-mode beat needs a key or the stubbed route described in the script. |
+| Screenshots | Ready | `docs/screenshots/01`–`06`; `06-ai-rank-delta.png` shows the rank-delta badges and the Rule-vs-AI comparison. |
 | Kiro usage notes | Ready | `docs/kiro-usage.md` (also summarise in the form) |
 | Team invites | N/A | Solo submission |
 
@@ -29,7 +30,7 @@ Deadline: **Friday, 4 December 2026, 2:00 PM PT** (Saturday 5 December, 07:00 KS
 
 ## Video
 
-- [ ] Under 3 minutes (target 2:40)
+- [ ] Under 3 minutes (target 2:44)
 - [ ] Public on YouTube
 - [ ] Shows the app running on its intended device (browser; include a 320 px view if possible)
 - [ ] No unlicensed music or trademarks
@@ -48,14 +49,15 @@ npm run build
 npx playwright test
 ```
 
-Expected: lint and typecheck clean, **57** Vitest tests passed, build succeeded, **5** Playwright tests passed. All without `ANTHROPIC_API_KEY`.
+Expected: lint and typecheck clean, **71** Vitest tests passed, build succeeded, **6** Playwright tests passed. All without `ANTHROPIC_API_KEY`.
 
 Manual pass:
 
 - [ ] `Load demo` → A17 shows +100% and 1.5 days; evidence shows row 2 in both files
 - [ ] Malformed CSV → error names the file and row, no results rendered
 - [ ] AI triage → payload dialog shows no SKU/name/file/row; cancel works with Escape
-- [ ] With public AI off → Rule-based badge and all features working
+- [ ] AI mode (key or stubbed route) → rank-delta badges (`#8 → #1`, `NEW TOP`, `UNCHANGED`), and **Compare: Rule-based vs AI-ranked** reads `0 numbers modified · only priority order & allowed action codes changed`
+- [ ] With public AI off → Rule-based badge, no rank badges or compare toggle, and all features working
 - [ ] Keyboard only: Tab to Load demo, Enter, ArrowDown between alerts, Enter to select
 - [ ] 320 px viewport: no horizontal document scroll
 

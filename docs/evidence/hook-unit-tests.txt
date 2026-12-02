@@ -1,17 +1,19 @@
 # Kiro hook command: unit-tests-on-analysis-save
+# Matcher now includes src/lib/rank-delta.ts and src/lib/triage-view.ts
 # Command: npx vitest run --reporter=dot
 
 
- RUN  v5.1.2 /workspace/projects/stitchstock
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/workspace/projects/stitchstock[39m
 
-·························································
+[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m
 
- Test Files  5 passed (5)
-      Tests  57 passed (57)
-   Start at  20:10:10
-   Duration  2.15s (import 73%, transform 16%, tests 7%, worker 4%)
+[2m Test Files [22m [1m[32m7 passed[39m[22m[90m (7)[39m
+[2m      Tests [22m [1m[32m71 passed[39m[22m[90m (71)[39m
+[2m   Start at [22m 20:54:10
+[2m   Duration [22m 2.95s[2m (import 75%, transform 14%, tests 7%, worker 4%)[22m
 
-    Isolate  5 workers spawned · ~210ms startup each (spawn + environment, per file)
-             at least ~841ms faster with isolate: false — reuses workers across files instead of one per file
+[2m    Isolate [22m [33m7 workers spawned[39m[2m · ~224ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~1.34s faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+
 
 exit=0

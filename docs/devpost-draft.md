@@ -22,6 +22,7 @@ You load last week's CSV and this week's CSV (headers `sku,name,units_sold,on_ha
 - **A priority list:** coverage under three days, and sales swings of at least five units and thirty percent, ranked by a deterministic severity score.
 - **Evidence for every alert:** last week / this week values with file name and record number, the formula with the numbers substituted, the threshold, the recommended action, and the raw CSV line from both files.
 - **AI triage, optional:** after reviewing the exact payload, the user can ask a model to choose at most three findings and assign an action code from a closed list. The UI renders its own sentences from local numbers; the model never supplies a value.
+- **Rank delta and the Rule-vs-AI proof:** after AI triage, every alert shows its rule rank and AI rank (`#8 → #1`, `NEW TOP`, `UNCHANGED`), and **Compare: Rule-based vs AI-ranked** puts both orders side by side with a computed strip — `0 numbers modified · 56 metric values compared · 2 action codes changed`, all inside the allowed enum.
 
 Demo case: **A17 Bamboo Cutlery Set** — 14 → 28 units (**+100%**), 6 on hand, **1.5 days** of cover. The demo also includes a quoted comma in a product name, a new SKU, a missing SKU, a zero-sold SKU, a 0 → 2 SKU, and a slow mover.
 
@@ -40,8 +41,9 @@ Demo case: **A17 Bamboo Cutlery Set** — 14 → 28 units (**+100%**), 6 on hand
 
 - **Specs:** `.kiro/specs/stitchstock/` — requirements in EARS form, a design with the error model and AI contract, and a phased task list. The spec is what kept the arithmetic out of the components.
 - **Steering:** four rules — product voice, privacy, deterministic math, and testing. The privacy rule is why the payload contains only an anonymous hash and metrics; the math rule is why rounding lives in one file.
-- **Hooks:** a `PostFileSave` hook runs the unit suite when `analysis.ts`, `csv.ts`, or `ai-contract.ts` is saved, and a `PreToolUse` guard blocks writes to `.env` files other than `.env.example`. Hook commands were verified with Kiro's stdin contract (exit 2 blocks the secret write; exit 0 allows the template).
-- **Kiro CLI:** a read-only review session compared the requirements with the analysis module and caught a locale-dependent sort tie-break, which was fixed and covered by a regression test.
+- **Hooks:** a `PostFileSave` hook runs the unit suite when `analysis.ts`, `csv.ts`, `ai-contract.ts`, `rank-delta.ts`, or `triage-view.ts` is saved, and a `PreToolUse` guard blocks writes to `.env` files other than `.env.example`. Hook commands were verified with Kiro's stdin contract (exit 2 blocks the secret write; exit 0 allows the template); the test hook command now runs 71 tests across 7 files.
+- **Kiro CLI implementation:** a `claude-opus-5.5` session generated the rank-delta module, the comparison view, and their CSS from the written contract, then ran lint and typecheck clean.
+- **Kiro CLI review:** read-only sessions compared the requirements with the analysis module and with the rank-delta implementation. The first caught a locale-dependent sort tie-break; the second caught that the invariant compared the same objects, which led to a snapshot captured before the AI request and a tested failure branch.
 
 See `docs/kiro-usage.md` for the exact record of what ran through Kiro tooling and what was written directly.
 
@@ -54,9 +56,10 @@ See `docs/kiro-usage.md` for the exact record of what ran through Kiro tooling a
 
 ## Accomplishments
 
-- 57 unit tests and 5 end-to-end tests pass with **no API key set**.
+- 71 unit tests and 6 end-to-end tests pass with **no API key set**.
 - Every check is green: ESLint, `tsc --noEmit`, Vitest, production build, Playwright.
 - The demo path reproduces the judged case exactly: A17 +100%, 1.5 days, row 2 in both files.
+- The AI path is exercised without a key by intercepting `/api/prioritize` in Playwright, which also captures the rank-delta screenshot.
 - The failure path is demonstrated: a malformed CSV names the file and row and renders no results.
 - The app is usable by keyboard and holds a 320 px viewport without horizontal scrolling.
 

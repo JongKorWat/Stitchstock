@@ -3,6 +3,7 @@
 import type { KeyboardEvent } from "react";
 import type { TriagePick } from "@/lib/ai-contract";
 import { formatCoverage, formatDelta, formatPercent } from "@/lib/format";
+import { computeRankDeltas } from "@/lib/rank-delta";
 import { orderFindings, resolveAction } from "@/lib/triage-view";
 import type { Finding } from "@/lib/types";
 
@@ -66,6 +67,9 @@ export function PriorityList({ findings, aiPicks, selectedId, onSelect }: Props)
 
   const ordered = orderFindings(findings, aiPicks);
   const ranks = new Map(aiPicks.map((pick) => [pick.findingId, pick.rank]));
+  const deltas = new Map(
+    computeRankDeltas(findings, aiPicks).map((delta) => [delta.findingId, delta]),
+  );
 
   return (
     <ul className="alertList" aria-label="Priority check list" onKeyDown={handleArrowKeys}>
@@ -73,6 +77,7 @@ export function PriorityList({ findings, aiPicks, selectedId, onSelect }: Props)
         const action = resolveAction(finding, aiPicks);
         const rank = ranks.get(finding.findingId);
         const selected = selectedId === finding.findingId;
+        const delta = aiPicks.length > 0 ? deltas.get(finding.findingId) : undefined;
 
         return (
           <li key={finding.findingId}>
@@ -87,7 +92,7 @@ export function PriorityList({ findings, aiPicks, selectedId, onSelect }: Props)
               aria-controls="evidence-panel"
             >
               <span className="alertRank" data-ai={rank !== undefined} aria-hidden="true">
-                {rank ?? index + 1}
+                {index + 1}
               </span>
               <span className="alertMain">
                 <span className="alertTop">
@@ -100,6 +105,19 @@ export function PriorityList({ findings, aiPicks, selectedId, onSelect }: Props)
                   >
                     {finding.type === "stockout_risk" ? "Stockout risk" : "Unusual swing"}
                   </span>
+                  {delta ? (
+                    <span className="rankDelta" data-movement={delta.movement}>
+                      <span className="rankDeltaBadge" aria-hidden="true">
+                        {delta.badge}
+                      </span>
+                      {delta.fromTo ? (
+                        <span className="rankDeltaFrom" aria-hidden="true">
+                          {delta.fromTo}
+                        </span>
+                      ) : null}
+                      <span className="visuallyHidden">{`Rank ${delta.label}`}</span>
+                    </span>
+                  ) : null}
                 </span>
                 <span className="alertMetric">{metricLine(finding)}</span>
               </span>

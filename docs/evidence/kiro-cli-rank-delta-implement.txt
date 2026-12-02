@@ -1,0 +1,87 @@
+# Kiro CLI implementation session — rank delta and Rule-vs-AI comparison
+# Date: 2026-12-02
+# Command: kiro-cli chat --model claude-opus-5.5 --trust-all-tools --trust-workspace --no-interactive "$(cat kiro-rank-prompt.txt)"
+# Working directory: /workspace/projects/stitchstock
+# Model: claude-opus-5.5 (kiro-cli 3.8.1, signed in with Google)
+
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+Now StitchStockApp.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now the CSS.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I've added the rank-delta badges, the Rule-based vs AI-ranked compare view and the invariance check. Lint and typecheck both pass with no errors. I didn't run the tests or the build, as you asked.
+
+- `src/lib/rank-delta.ts` (created): the two types, `computeRankDeltas` and `verifyInvariance`, pure TypeScript with no React.
+- `src/components/PriorityList.tsx` (changed): shows the `.rankDelta` badge after the type chip, only when there are AI picks.
+- `src/components/RankCompare.tsx` (created): the invariance strip and the two read-only ranked columns.
+- `src/components/StitchStockApp.tsx` (changed): adds the `priorityView` state (reset to "list" when files load and on start over), the `invariance` value, the new AI bar text, and the view toggle inside `.panelHeaderSide`.
+- `src/app/globals.css` (changed): adds the "Rank delta and comparison" section before the responsive blocks, plus the 640 px rules.
+- **Lint/typecheck:** `npm run lint` exit 0, `npm run typecheck` exit 0.
+
+Things I did differently or that you should know:
+- **npm location:** npm isn't on the default PATH here. I ran both commands with `/workspace/bin/node/bin` added to PATH.
+- **`aiPicks`:** this is now wrapped in `useMemo` in `StitchStockApp.tsx`, so it doesn't count as a new value on every render and re-run the invariance check.
+- **Extra wrapper:** in the compare rows, the SKU and chip sit inside an extra `<span className="rankHead">` so they share one grid cell.
+- **Extra class:** each column's small description line uses a new class, `rankColumnSub`.
+- **Missing last-week sales:** in the compare view, if a swing finding has no last-week sales figure, it shows `N/A`.
+- **Tap target:** the toggle buttons are 32 px tall, as you specified. REQ-5.3 asks for tap targets of at least 44 px, so this doesn't meet the requirement.
+- **Screen readers:** the delta badge has an `aria-label` on a plain `<span>`, exactly as specified. Some screen readers ignore labels on plain spans and will only read the visible badge text (for example "↑2 #3 → #1").

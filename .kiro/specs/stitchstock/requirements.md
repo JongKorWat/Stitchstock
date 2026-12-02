@@ -95,14 +95,35 @@ WHEN `ENABLE_PUBLIC_AI` is not `true`, the API key is missing, the provider erro
 ### REQ-4.6 Limits
 WHEN public AI is enabled THE SYSTEM SHALL enforce a request body size limit, a per-client rate limit, and a token cap, and SHALL NOT log request content.
 
+### REQ-4.7 Rank delta
+WHEN AI triage returns accepted picks THE SYSTEM SHALL display, on every alert in the priority list, one rank-delta badge that names the alert's original Rule-based position and its AI-ranked position: `#3 → #1` with `↑2` when it moved up, `#3 → #2` with `↓1` when it moved down, `NEW TOP` when a picked alert becomes first, and `UNCHANGED` when its position is identical in both orders.
+THE SYSTEM SHALL show the from-to pair (`#3 → #1`) whenever the two positions differ, and `UNCHANGED` alone when they are identical.
+WHEN AI triage is not active, or returns the rule-based fallback, THE SYSTEM SHALL display only the current position and SHALL NOT display a rank-delta badge.
+THE SYSTEM SHALL derive both positions from the same deterministic ordering used to render each order, and SHALL use only the `rank` field of an accepted pick as AI position input.
+
+### REQ-4.8 Comparison view
+THE SYSTEM SHALL provide a `Compare: Rule-based vs AI-ranked` toggle in the priority panel that appears whenever at least one accepted AI pick exists.
+WHEN the comparison view is open THE SYSTEM SHALL show both orders side by side, and every row SHALL carry its position, SKU, alert type, the locally computed metric values, and its action label.
+WHEN an action code differs from the rule-based recommendation THE SYSTEM SHALL mark that row with a visible `Action changed` label and count it.
+WHEN the comparison view is open THE SYSTEM SHALL show a summary strip whose headline is computed from the invariant check in REQ-4.9 and reads `0 numbers modified · only priority order & allowed action codes changed` when the check passes.
+
+### REQ-4.9 Invariant check
+WHEN AI picks are accepted THE SYSTEM SHALL compare, per finding, all numeric values in both orders — `unitsSoldLast`, `unitsSoldThis`, `onHandThis`, `deltaUnits`, `changePct`, `coverageDays`, and `severity` — and SHALL count each value that differs.
+THE SYSTEM SHALL compare the AI view against the seven-number snapshot captured client-side when the payload was shown, so a value that changes between the rule view and the AI view is counted even though both views read the same finding objects.
+WHEN any compared value differs THE SYSTEM SHALL report the count, SHALL mark that finding as differing in the comparison view, and SHALL NOT display the zero-modification statement.
+THE SYSTEM SHALL treat `null` as identical to `null` and SHALL render `N/A` for it in both orders.
+THE SYSTEM SHALL verify that every accepted action code belongs to the closed enum, SHALL fail the invariant when one does not, and SHALL report how many action codes differ from the rule-based recommendation.
+
 ## 5. Accessibility and responsiveness
 
 ### REQ-5.1 Keyboard
 THE SYSTEM SHALL expose every action to keyboard users, allow moving between alerts with arrow keys, activating with Enter or Space, and closing the payload dialog with Escape.
 ### REQ-5.2 Semantics
-THE SYSTEM SHALL expose state with ARIA attributes (`aria-expanded`, `aria-controls`, `role="dialog"`, `aria-modal`), and SHALL mark the selected alert with `aria-current`.
+THE SYSTEM SHALL expose state with ARIA attributes (`aria-expanded`, `aria-controls`, `role="dialog"`, `aria-modal`, `aria-pressed`), and SHALL mark the selected alert with `aria-current`.
+THE SYSTEM SHALL expose each rank-delta badge as text and an accessible name that states the movement, so the meaning does not depend on colour.
 ### REQ-5.3 Mobile
-THE SYSTEM SHALL remain usable from 320 px width upward without horizontal scrolling, with tap targets of at least 44 px.
+THE SYSTEM SHALL remain usable from 320 px width upward without horizontal scrolling, with tap targets of at least 44 px on every button, including the small buttons, the view toggle, and the text-button link.
+WHEN the viewport is 320 px wide THE SYSTEM SHALL stack the two orders of the comparison view in one column.
 
 ## 6. Engineering constraints
 

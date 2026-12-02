@@ -217,16 +217,18 @@ input {
 }
 
 .btnSmall {
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 14px;
   font-size: 0.85rem;
 }
 
 .btnLink {
+  display: inline-flex;
+  align-items: center;
   background: none;
   border: none;
   padding: 4px;
-  min-height: 0;
+  min-height: 44px;
   color: var(--muted);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -1373,6 +1375,239 @@ input {
   max-width: 62ch;
 }
 
+/* ---------- Rank delta and comparison ---------- */
+
+.panelHeaderSide {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.viewToggle {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 18%);
+}
+
+.viewToggleBtn {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.viewToggleBtn[aria-pressed="true"] {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+
+.rankDelta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  font-size: 0.7rem;
+}
+
+.rankDeltaBadge {
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.rankDeltaFrom {
+  color: var(--muted-dim);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.rankDelta[data-movement="up"] .rankDeltaBadge,
+.rankDelta[data-movement="new_top"] .rankDeltaBadge {
+  border-color: rgb(127 209 194 / 45%);
+  background: rgb(127 209 194 / 10%);
+  color: var(--mint);
+}
+
+.rankDelta[data-movement="new_top"] .rankDeltaFrom {
+  color: var(--mint);
+}
+
+.rankDelta[data-movement="down"] .rankDeltaBadge {
+  border-color: rgb(239 118 102 / 45%);
+  background: rgb(239 118 102 / 10%);
+  color: var(--danger);
+}
+
+.rankDelta[data-movement="same"] .rankDeltaBadge {
+  color: var(--muted);
+  background: transparent;
+}
+
+.rankCompare {
+  padding: 14px 8px 8px;
+}
+
+.invarianceStrip {
+  margin: 0 8px 12px;
+  padding: 12px 14px;
+  border: 1px solid rgb(127 209 194 / 35%);
+  border-radius: var(--radius-md);
+  background: rgb(127 209 194 / 6%);
+}
+
+.invarianceStrip[data-holds="false"] {
+  border-color: rgb(239 118 102 / 45%);
+  background: rgb(239 118 102 / 8%);
+}
+
+.invarianceStrip[data-holds="false"] .invarianceHeadline {
+  color: var(--danger);
+}
+
+.invarianceHeadline {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+
+.invarianceStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted-dim);
+  font-size: 0.74rem;
+}
+
+.invarianceStats strong {
+  color: var(--text);
+}
+
+.rankCompareGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-items: start;
+}
+
+.rankColumn {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  background: rgb(0 0 0 / 14%);
+}
+
+.rankColumn[data-source="ai"] {
+  border-color: rgb(127 209 194 / 30%);
+}
+
+.rankColumn h3 {
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+.rankColumnSub {
+  margin: 2px 0 10px;
+  color: var(--muted-dim);
+  font-size: 0.72rem;
+}
+
+.rankList {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rankRow {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 4px 8px;
+  padding: 8px 9px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: rgb(255 255 255 / 3%);
+}
+
+.rankRow[data-changed="true"] {
+  border-color: rgb(240 160 75 / 45%);
+}
+
+.rankRow[aria-current="true"] {
+  box-shadow: inset 2px 0 0 var(--mint);
+}
+
+.rankChanged {
+  grid-column: 2;
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.rankNum {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.rankHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.rankSku {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.rankMetric {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.rankAction {
+  grid-column: 2;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.rankSame {
+  grid-column: 2;
+  color: var(--mint);
+  font-size: 0.72rem;
+}
+
+.rankRow .rankDelta {
+  grid-column: 2;
+  justify-self: start;
+  flex-wrap: wrap;
+  white-space: normal;
+}
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 920px) {
@@ -1457,6 +1692,22 @@ input {
   .panelHeader,
   .aiBar {
     padding: 14px 16px;
+  }
+
+  .rankCompare {
+    padding: 10px 4px 4px;
+  }
+
+  .rankCompareGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .viewToggle {
+    width: 100%;
+  }
+
+  .viewToggleBtn {
+    flex: 1;
   }
 
   .alertList {

@@ -22,6 +22,9 @@ StitchStock keeps those separate. The browser computes everything; the AI only c
 1. **Load two weeks.** Drop in `last-week.csv` and `this-week.csv`, or press **Load demo**.
 2. **Read four numbers and a short list.** Matched SKUs, stockout risks, unusual swings, new/missing SKUs.
 3. **Open any alert.** See last week / this week values with file name and row number, the substituted formula, the threshold, the raw CSV line, and a recommended action.
+4. **Watch the AI reorder, not recalculate.** After AI triage, every alert carries a rank delta (`#8 → #1`, `NEW TOP`, `UNCHANGED`), and **Compare: Rule-based vs AI-ranked** shows both orders with a computed strip: `0 numbers modified · only priority order & allowed action codes changed`.
+
+![AI rank delta and Rule-vs-AI comparison](docs/screenshots/06-ai-rank-delta.png)
 
 ### Rules (deterministic, unit-tested)
 
@@ -70,9 +73,9 @@ npm run start
 ```bash
 npm run lint         # ESLint 9, flat config
 npm run typecheck    # tsc --noEmit, strict
-npm test             # Vitest, 57 unit tests
+npm test             # Vitest, 71 unit tests
 npm run build        # Next.js production build
-npx playwright test  # 5 end-to-end tests (needs a build first)
+npx playwright test  # 6 end-to-end tests (needs a build first)
 ```
 
 Every check passes **without** an API key. AI paths are tested with a mocked transport; no test calls Anthropic.

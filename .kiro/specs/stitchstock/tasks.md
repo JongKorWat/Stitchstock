@@ -53,3 +53,13 @@ Verification commands assume the repository root and Node 22 on `PATH`.
 - [x] 6.4 `docs/devpost-draft.md`, `docs/demo-script.md`, `docs/submission-checklist.md`.
 - [x] 6.5 Local git history, `.kiro` committed, no push.
   Verify: `npm ci && npm run lint && npm run typecheck && npm test && npm run build && npx playwright test`
+
+## Phase 7 — Rank delta and Rule-vs-AI comparison
+- [x] 7.1 Add requirements REQ-4.7 to REQ-4.9, the accessibility rules in REQ-5.2/5.3, and this phase to the spec set (`requirements.md`, `design.md`, `tasks.md`).
+- [x] 7.2 Implement `computeRankDeltas` and `verifyInvariance` on top of the shared ordering (`src/lib/rank-delta.ts`).
+- [x] 7.3 Show the rank-delta badge on every alert while AI picks exist, keeping plain positions in rule mode and the arrow-key/`aria-current` behaviour (`src/components/PriorityList.tsx`).
+- [x] 7.4 Build the `Compare: Rule-based vs AI-ranked` toggle and the two-order view with the computed invariance strip (`src/components/StitchStockApp.tsx`, `src/components/RankCompare.tsx`, `src/app/globals.css`).
+  Verify: `npm run lint && npm run typecheck`
+- [x] 7.5 Unit tests for the badge table, unpicked shift, snapshot mismatch, enum failure and the deterministic tie-break; Playwright test with a mocked `/api/prioritize` response covering badges, the toggle, the strip, tap targets, and 320 px stacking, plus `docs/screenshots/06-ai-rank-delta.png` (`tests/unit/rank-delta.test.ts`, `tests/unit/triage-view.test.ts`, `tests/e2e/stitchstock.spec.ts`).
+  Verify: `npm test && npm run build && npx playwright test`
+- [x] 7.6 Record the Kiro CLI implementation/review session and the rank-delta demo beat in the docs (`docs/kiro-usage.md`, `docs/demo-script.md`, `docs/evidence/`).

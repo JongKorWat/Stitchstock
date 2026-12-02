@@ -10,6 +10,7 @@ import {
   DEMO_THIS_WEEK_CSV,
   DEMO_THIS_WEEK_FILE,
 } from "@/lib/demo";
+import { snapshotMetrics, verifyInvariance, type MetricSnapshot } from "@/lib/rank-delta";
 import type { ComparisonResult } from "@/lib/types";
 import { AllSkusTable } from "./AllSkusTable";
 import { Brand } from "./Brand";
@@ -17,6 +18,7 @@ import { EvidencePanel } from "./EvidencePanel";
 import { ArrowIcon, FileIcon, LockIcon, SparkIcon } from "./Icons";
 import { PayloadPreview } from "./PayloadPreview";
 import { PriorityList } from "./PriorityList";
+import { RankCompare } from "./RankCompare";
 import { SummaryCards } from "./SummaryCards";
 
 type AiState =
@@ -51,6 +53,8 @@ export function StitchStockApp() {
   const [aiState, setAiState] = useState<AiState>({ status: "idle" });
   const [previewOpen, setPreviewOpen] = useState(false);
   const [comparing, setComparing] = useState(false);
+  const [priorityView, setPriorityView] = useState<"list" | "compare">("list");
+  const [metricSnapshot, setMetricSnapshot] = useState<MetricSnapshot[] | null>(null);
 
   const intakeRef = useRef<HTMLElement | null>(null);
   const firstInputRef = useRef<HTMLInputElement | null>(null);
@@ -60,6 +64,8 @@ export function StitchStockApp() {
     (lastText: string, lastName: string, thisText: string, thisName: string) => {
       const parsedLast = parseCsvFile(lastText, lastName);
       const parsedThis = parseCsvFile(thisText, thisName);
+      setPriorityView("list");
+      setMetricSnapshot(null);
 
       if (!parsedLast.ok || !parsedThis.ok) {
         setIssues([
@@ -113,6 +119,8 @@ export function StitchStockApp() {
     setIssues(null);
     setSelectedId(null);
     setAiState({ status: "idle" });
+    setPriorityView("list");
+    setMetricSnapshot(null);
     setLastFile(null);
     setThisFile(null);
     setFatalError(null);
@@ -133,7 +141,12 @@ export function StitchStockApp() {
   }, [result]);
 
   const payload = useMemo(() => (result ? toAiPayload(result.findings) : null), [result]);
-  const aiPicks = aiState.status === "ai" ? aiState.picks : [];
+  const aiPicks = useMemo(() => (aiState.status === "ai" ? aiState.picks : []), [aiState]);
+  const invariance = useMemo(
+    () =>
+      result ? verifyInvariance(result.findings, aiPicks, metricSnapshot ?? undefined) : null,
+    [result, aiPicks, metricSnapshot],
+  );
   const selectedFinding =
     result && selectedId
       ? (result.findings.find((finding) => finding.findingId === selectedId) ?? null)
@@ -143,6 +156,7 @@ export function StitchStockApp() {
     if (!result || !payload) return;
     const allowedIds = result.findings.map((finding) => finding.findingId);
     setPreviewOpen(false);
+    setMetricSnapshot(snapshotMetrics(result.findings));
     setAiState({ status: "loading" });
 
     try {
@@ -176,7 +190,7 @@ export function StitchStockApp() {
   if (aiState.status === "loading") {
     aiBarText = "Sending the aggregated alerts for ranking…";
   } else if (aiState.status === "ai") {
-    aiBarText = `AI triage ranked ${aiState.picks.length} checks. Every number and sentence still comes from the local calculation.`;
+    aiBarText = `AI triage ranked ${aiState.picks.length} checks; ${invariance?.numbersModified ?? 0} numbers modified — only the order and action labels changed.`;
   } else if (aiState.status === "rule") {
     aiBarText = `${REASON_TEXT[aiState.reason] ?? "AI was not used"}. All comparison features keep working.`;
   } else {
@@ -379,9 +393,31 @@ export function StitchStockApp() {
                     severity
                   </p>
                 </div>
-                <span className={modeBadgeClass} aria-live="polite">
-                  {modeLabel}
-                </span>
+                <div className="panelHeaderSide">
+                  <span className={modeBadgeClass} aria-live="polite">
+                    {modeLabel}
+                  </span>
+                  {aiPicks.length > 0 ? (
+                    <div className="viewToggle" role="group" aria-label="Priority view">
+                      <button
+                        type="button"
+                        className="viewToggleBtn"
+                        aria-pressed={priorityView === "list"}
+                        onClick={() => setPriorityView("list")}
+                      >
+                        Priority list
+                      </button>
+                      <button
+                        type="button"
+                        className="viewToggleBtn"
+                        aria-pressed={priorityView === "compare"}
+                        onClick={() => setPriorityView("compare")}
+                      >
+                        Compare: Rule-based vs AI-ranked
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
               </div>
 
               <div className="aiBar">
@@ -399,12 +435,21 @@ export function StitchStockApp() {
                 </div>
               </div>
 
-              <PriorityList
-                findings={result.findings}
-                aiPicks={aiPicks}
-                selectedId={selectedId}
-                onSelect={setSelectedId}
-              />
+              {priorityView === "compare" && aiPicks.length > 0 ? (
+                <RankCompare
+                  findings={result.findings}
+                  aiPicks={aiPicks}
+                  snapshot={metricSnapshot ?? undefined}
+                  selectedId={selectedId}
+                />
+              ) : (
+                <PriorityList
+                  findings={result.findings}
+                  aiPicks={aiPicks}
+                  selectedId={selectedId}
+                  onSelect={setSelectedId}
+                />
+              )}
             </div>
 
             {selectedFinding ? (

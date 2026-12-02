@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 const VALID_LAST = `sku,name,units_sold,on_hand
 A17,Bamboo Cutlery Set,14,40
@@ -10,7 +11,7 @@ A17,Bamboo Cutlery Set,28,6
 B04,"Recycled Notebook, A5",12.5,290
 `;
 
-async function loadDemo(page: import("@playwright/test").Page) {
+async function loadDemo(page: Page) {
   await page.goto("/");
   await page.getByRole("button", { name: "Load demo", exact: true }).click();
   await expect(page.getByRole("heading", { name: "What to check first" })).toBeVisible();
@@ -91,6 +92,121 @@ test("AI preview shows anonymous payload and falls back to rule-based", async ({
   await expect(page.locator(".aiBarText")).toContainText("AI is off in this build");
   await expect(page.locator(".panelHeader .badge")).toHaveText("Rule-based");
   await expect(page.locator('button[data-alert]').first()).toContainText("Rule-based");
+  await expect(page.locator(".rankDelta")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Compare: Rule-based vs AI-ranked" })).toHaveCount(0);
+});
+
+test("AI mode shows rank deltas and proves only the order and action codes changed", async ({
+  page,
+}) => {
+  // The route is intercepted so this runs with no API key and no network call.
+  await page.route("**/api/prioritize", async (route) => {
+    const sent = route.request().postDataJSON() as { findings: { finding_id: string }[] };
+    const ids = sent.findings.map((finding) => finding.finding_id);
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        mode: "ai",
+        model: "mock-claude-opus-5.5",
+        picks: [
+          // H66 (rule rank 8) to the top; F44 stockout (rank 1) down to 2.
+          { finding_id: ids[ids.length - 1], rank: 1, action_code: "pause_replenishment" },
+          { finding_id: ids[0], rank: 2, action_code: "verify_stock_count" },
+          // A17 stockout (rank 3) keeps its rule action code on purpose.
+          { finding_id: ids[2], rank: 3, action_code: "reorder_standard" },
+        ],
+      }),
+    });
+  });
+
+  await loadDemo(page);
+  await expect(page.locator(".rankDelta")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "AI triage", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Send to AI triage" }).click();
+  await expect(dialog).toHaveCount(0);
+
+  await expect(page.locator(".panelHeader .badge").last()).toHaveText("AI triage");
+  await expect(page.locator(".aiBarText")).toContainText("0 numbers modified");
+
+  const rows = page.locator("button[data-alert]");
+  await expect(rows).toHaveCount(8);
+  await expect(page.locator(".rankDelta")).toHaveCount(8);
+
+  const topRow = rows.first();
+  await expect(topRow).toContainText("H66");
+  await expect(topRow.locator(".rankDelta")).toContainText("NEW TOP");
+  await expect(topRow.locator(".rankDelta")).toContainText("#8 → #1");
+  await expect(topRow.locator(".rankDelta .visuallyHidden")).toHaveText(
+    "Rank became the top check, rule rank 8 to AI rank 1",
+  );
+
+  const pushedRow = rows.filter({ hasText: "F44" }).first();
+  await expect(pushedRow.locator(".rankDelta")).toContainText("↓1");
+  await expect(pushedRow.locator(".rankDelta")).toContainText("#1 → #2");
+
+  const toggle = page.getByRole("button", { name: "Compare: Rule-based vs AI-ranked" });
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  const toggleBox = await toggle.boundingBox();
+  expect(toggleBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+
+  await page.setViewportSize({ width: 320, height: 900 });
+  const listOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(listOverflow).toBeLessThanOrEqual(1);
+  const aiButtonBox = await page.getByRole("button", { name: "Re-run AI triage" }).boundingBox();
+  expect(aiButtonBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+  const alertBox = await page.locator("button[data-alert]").first().boundingBox();
+  expect(alertBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+
+  await expect(page.locator(".invarianceHeadline")).toHaveText(
+    "0 numbers modified · only priority order & allowed action codes changed",
+  );
+  const stats = page.locator(".invarianceStats");
+  await expect(stats).toContainText("56 metric values compared");
+  await expect(stats).toContainText("7 positions changed");
+  await expect(stats).toContainText("2 action codes changed");
+  await expect(stats).toContainText("in enum action codes");
+
+  const ruleRows = page.locator('.rankColumn[data-source="rule"] .rankRow');
+  const aiRows = page.locator('.rankColumn[data-source="ai"] .rankRow');
+  await expect(ruleRows).toHaveCount(8);
+  await expect(aiRows).toHaveCount(8);
+  await expect(ruleRows.first()).toContainText("F44");
+  await expect(aiRows.first()).toContainText("H66");
+  await expect(aiRows.first()).toContainText("NEW TOP");
+  await expect(page.locator('.rankColumn[data-source="ai"] .rankRow[data-changed="true"]')).toHaveCount(2);
+  await expect(page.getByText("Action changed", { exact: true })).toHaveCount(2);
+  await expect(page.getByText("≡ same numbers", { exact: true })).toHaveCount(8);
+  await expect(page.locator('.rankRow[aria-current="true"]')).toHaveCount(2);
+
+  const ruleColumn = await page.locator('.rankColumn[data-source="rule"]').boundingBox();
+  const aiColumn = await page.locator('.rankColumn[data-source="ai"]').boundingBox();
+  expect(Math.abs((ruleColumn?.y ?? 0) - (aiColumn?.y ?? 0))).toBeLessThan(4);
+  expect(aiColumn?.x ?? 0).toBeGreaterThan(
+    (ruleColumn?.x ?? 0) + (ruleColumn?.width ?? 0) - 4,
+  );
+
+  await page.locator(".panel").screenshot({ path: "docs/screenshots/06-ai-rank-delta.png" });
+
+  await page.setViewportSize({ width: 320, height: 900 });
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(1);
+
+  const ruleBox = await page.locator('.rankColumn[data-source="rule"]').boundingBox();
+  const aiBox = await page.locator('.rankColumn[data-source="ai"]').boundingBox();
+  expect(aiBox?.y ?? 0).toBeGreaterThan((ruleBox?.y ?? 0) + (ruleBox?.height ?? 0) - 4);
 });
 
 test("arrow keys move between alerts and Enter selects one", async ({ page }) => {

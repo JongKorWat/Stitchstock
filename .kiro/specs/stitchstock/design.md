@@ -55,6 +55,35 @@ type ComparisonResult = {
   summary: { totalSkus: number; matched: number; newSkus: number; missingSkus: number;
              stockoutRisks: number; unusualSwings: number };
 };
+
+type RankMovement = "up" | "down" | "same" | "new_top";
+type RankDelta = {
+  findingId: string; sku: string;
+  ruleRank: number;       // 1-based position in severity order
+  displayRank: number;    // 1-based position in the rendered order
+  aiRank: number | null;  // accepted pick rank, null when the AI did not pick it
+  picked: boolean;
+  movement: RankMovement;
+  places: number;         // ruleRank - displayRank; positive = moved up
+  badge: string;          // "↑2" | "↓1" | "NEW TOP" | "UNCHANGED"
+  fromTo: string | null;  // "#3 → #1" when the position changed
+  label: string;          // accessible sentence, e.g. "moved up 2 places, rank 3 to 1"
+  actionChanged: boolean; // AI action differs from the rule-based recommendation
+};
+
+type InvarianceReport = {
+  findings: number;
+  metricValuesCompared: number;   // 7 numbers per finding
+  numbersModified: number;        // must be 0 for AI to be allowed as a re-ranker
+  positionsChanged: number;
+  actionCodesChanged: number;
+  actionCodesAllowed: boolean;
+  holds: boolean;                 // numbersModified === 0 && actionCodesAllowed
+  headline: string;
+  identicalFindingIds: string[];  // findings whose seven numbers match
+};
+
+type MetricSnapshot = { findingId: string; values: (number | null)[] };
 ```
 
 `rowNumber` is the 1-based record number in the file, header included: the first data row is row 2. It is derived from the record index, so quoted multi-line fields do not shift it.
@@ -159,21 +188,52 @@ Limits: 16 KiB request body, 20 requests per 10 minutes per client key (`x-forwa
 
 1. **Home**: headline, `Load demo`, `Compare my CSVs`, two labelled file inputs, privacy note, three-step explainer.
 2. **Summary**: four cards — compared SKUs, stockout risks, unusual swings, new/missing.
-3. **Priority list**: one row per alert with type chip, SKU, headline metric, action label, and an AI/rule badge. Arrow keys move focus; Enter/Space selects.
+3. **Priority list**: one row per alert with type chip, SKU, headline metric, action label, an AI/rule badge, and — in AI mode — a rank-delta badge (`#3 → #1`, `NEW TOP`, `UNCHANGED`). Arrow keys move focus; Enter/Space selects. The panel header can switch to **Compare: Rule-based vs AI-ranked**: an invariance strip (`0 numbers modified · only priority order & allowed action codes changed`) above two ordered lists.
 4. **Evidence**: before/after table with file names and row numbers, substituted formula, threshold, recommendation reason, and the raw fields of both rows.
 5. **Payload preview**: modal with the exact JSON, count, privacy statement, `Send` and `Cancel`.
 6. **Errors**: file name, row, column, rejected value per issue, with `Try again`.
 
 The demo dataset includes A17 (14 → 28 units, +100%, 6 on hand, 1.5 days), a quoted comma name, a new SKU, a missing SKU, a zero-sold SKU, a 0 → 2 SKU (percentage N/A), and a slow mover.
 
-## 10. Testing strategy
+## 10. Rank delta and the Rule-vs-AI proof
 
-- Unit tests call pure functions directly: A17 arithmetic, zero denominators, one-sided SKUs, alert thresholds, duplicate/missing/invalid CSV rows, payload anonymity, and response validation.
+Two pure functions in `src/lib/rank-delta.ts` turn an accepted pick list into the visible proof.
+
+**Ordering.** `orderFindings(findings, picks)` is the single ordering used by the list, the comparison view, and the delta computation. Picked findings come first in `rank` order; the rest use the same deterministic comparator as the analysis sort — severity descending, then normalised SKU by code unit, then alert type — so equal severities cannot depend on input order or locale. `ruleRank` is the position with an empty pick list, `displayRank` is the position with the accepted picks.
+
+**Delta.** For every finding: `places = ruleRank - displayRank`.
+
+| condition | movement | badge | `fromTo` |
+| --- | --- | --- | --- |
+| picked, `displayRank === 1`, `ruleRank !== 1` | `new_top` | `NEW TOP` | `#3 → #1` |
+| `places > 0` | `up` | `↑2` | `#3 → #1` |
+| `places < 0` | `down` | `↓1` | `#2 → #3` |
+| `places === 0` | `same` | `UNCHANGED` | `null` |
+
+A badge is rendered only while accepted AI picks exist; the plain severity position is shown otherwise. The accessible name states the movement in words.
+
+**Invariant.** `snapshotMetrics(findings)` captures seven numbers per finding in rule order before the AI request: `unitsSoldLast`, `unitsSoldThis`, `onHandThis`, `deltaUnits`, `changePct`, `coverageDays`, `severity`. `verifyInvariance(findings, picks, snapshot?)` reads each finding in AI order and compares those numbers with the snapshot (or, without a snapshot, with the same finding read in rule order). `null` equals `null`; any other difference increments `numbersModified` and keeps the finding out of `identicalFindingIds`. It also counts `positionsChanged`, compares each picked `actionCode` with `recommendAction(finding).code` for `actionCodesChanged`, and checks every code with `isActionCode`. The headline is generated, not asserted:
+
+```
+holds (numbersModified === 0 && actionCodesAllowed)
+  ? `${numbersModified} numbers modified · only priority order & allowed action codes changed`
+  : `${numbersModified} numbers modified — the invariant failed`
+```
+
+The snapshot is what makes the check more than a tautology: both views render the same finding objects, so without a captured copy a later mutation, an accidental recompute, or an out-of-enum code could not be seen. With it, `StitchStockApp` re-checks the numbers it showed at preview time against the numbers the AI view renders.
+
+**UI.** `PriorityList` shows the rank circle (display rank) and, beside the type chip, the delta badge and `fromTo`. The panel header carries a `viewToggle` group with two `aria-pressed` buttons: `Priority list` and `Compare: Rule-based vs AI-ranked`. The compare view (`RankCompare`) renders the invariance strip and two ordered lists — rule-based and AI-ranked — each row showing position, SKU, type, the full metric line, and action label. Rows whose action differs carry a visible `Action changed` label, and each AI row carries `≡ same numbers` only when that finding is in `identicalFindingIds` (otherwise `≠ numbers differ — invariant failed`). The selected finding is marked with `aria-current` in both columns. At 320 px the two lists stack.
+
+No additional data leaves the tab for this feature: the proof is computed from the accepted picks and the local findings.
+
+## 11. Testing strategy
+
+- Unit tests call pure functions directly: A17 arithmetic, zero denominators, one-sided SKUs, alert thresholds, duplicate/missing/invalid CSV rows, payload anonymity, response validation, and the rank-delta/invariance rules (badge table, `NEW TOP`, `UNCHANGED`, unpicked shift, 0 modified numbers, action-code change count).
 - Route tests import `POST`, mock `global.fetch`, and cover disabled mode, missing key, success, provider error, invalid output, oversize body, and rate limiting.
-- E2E tests run against a production build: demo flow (A17 +100% and 1.5 days, evidence rows from both files), a malformed upload showing file and row, keyboard selection, and mobile viewport.
+- E2E tests run against a production build: demo flow (A17 +100% and 1.5 days, evidence rows from both files), a malformed upload showing file and row, keyboard selection, mobile viewport, and an AI-mode flow with a route-intercepted `/api/prioritize` response (no key) that asserts the rank-delta badges, the comparison toggle, and the invariance strip at 1280 px and 320 px.
 - No test requires an API key; live calls are never made in CI.
 
-## 11. Trade-offs
+## 12. Trade-offs
 
 - Papa Parse in the browser keeps raw data local and removes a server upload path entirely.
 - A forced tool call is used instead of free-text JSON because it makes the model's output shape checkable and eliminates prose that could contain invented numbers.
