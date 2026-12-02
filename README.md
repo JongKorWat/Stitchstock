@@ -70,7 +70,7 @@ npm run start
 ```bash
 npm run lint         # ESLint 9, flat config
 npm run typecheck    # tsc --noEmit, strict
-npm test             # Vitest, 56 unit tests
+npm test             # Vitest, 57 unit tests
 npm run build        # Next.js production build
 npx playwright test  # 5 end-to-end tests (needs a build first)
 ```

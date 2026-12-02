@@ -3,6 +3,6 @@
   "tool": "fs_write",
   "arguments": {
     "path": "/workspace/projects/stitchstock/.env.local",
-    "content": "ANTHROPIC_API_KEY=sk-ant-placeholder\n"
+    "content": "ANTHROPIC_API_KEY=PLACEHOLDER_VALUE\n"
   }
 }
