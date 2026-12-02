@@ -1,0 +1,8 @@
+{
+  "hook": "guard-secret-writes",
+  "tool": "fs_write",
+  "arguments": {
+    "path": "/workspace/projects/stitchstock/.env.example",
+    "content": "ANTHROPIC_API_KEY=\nANTHROPIC_MODEL=\n"
+  }
+}

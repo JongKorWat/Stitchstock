@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next*/
+out/
+next-env.d.ts
+
+# Tests and reports
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# OS and editor
+.DS_Store
+*.log
+
+# NOTE: .kiro/ is intentionally NOT ignored. The Kiroween rules require the
+# specs, steering, and hooks to be visible in the public repository.
+
+# TypeScript incremental build info
+*.tsbuildinfo

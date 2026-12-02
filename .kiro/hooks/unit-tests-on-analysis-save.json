@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "unit-tests-on-analysis-save",
+      "description": "Run the unit suite whenever the analysis, CSV, or AI contract module is saved, so a rule change cannot land without its test.",
+      "trigger": "PostFileSave",
+      "matcher": "src/lib/(analysis|csv|ai-contract)\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "npx vitest run --reporter=dot"
+      },
+      "timeout": 180
+    }
+  ]
+}
