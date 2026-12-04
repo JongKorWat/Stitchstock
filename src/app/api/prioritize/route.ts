@@ -80,7 +80,7 @@ export async function POST(request: Request) {
 
   return NextResponse.json({
     mode: "ai",
-    model: process.env.ANTHROPIC_MODEL ?? "unknown",
+    model: outcome.model,
     picks: outcome.picks.map((pick) => ({
       finding_id: pick.findingId,
       rank: pick.rank,
